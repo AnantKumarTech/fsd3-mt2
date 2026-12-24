@@ -12,13 +12,17 @@ exports.createComplaint = async (req, res, next) => {
   }
 };
 
+const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 exports.getComplaints = async (req, res, next) => {
   try {
     const { rollNumber, category, status } = req.query;
     const filter = {};
-    if (rollNumber) filter.rollNumber = { $regex: String(rollNumber).trim(), $options: "i" };
-    if (category) filter.category = category;
-    if (status) filter.status = status;
+    if (typeof rollNumber === "string" && rollNumber.trim()) {
+      filter.rollNumber = { $regex: escapeRegex(rollNumber.trim()), $options: "i" };
+    }
+    if (typeof category === "string" && category.trim()) filter.category = category.trim();
+    if (typeof status === "string" && status.trim()) filter.status = status.trim();
     const complaints = await Complaint.find(filter).sort({ createdAt: -1 });
     res.json({ success: true, count: complaints.length, data: complaints });
   } catch (error) { next(error); }
@@ -37,13 +41,15 @@ exports.updateComplaint = async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, message: "Invalid complaint ID" });
     const allowed = ["studentName", "rollNumber", "email", "category", "location", "description", "status"];
-    const updates = Object.fromEntries(Object.entries(req.body).filter(([key]) => allowed.includes(key)));
+    const updates = Object.fromEntries(Object.entries(req.body || {}).filter(([key]) => allowed.includes(key)));
     if (!Object.keys(updates).length) return res.status(400).json({ success: false, message: "No valid fields supplied" });
     const complaint = await Complaint.findByIdAndUpdate(req.params.id, updates, { new: true, runValidators: true });
     if (!complaint) return res.status(404).json({ success: false, message: "Complaint not found" });
     res.json({ success: true, message: "Complaint updated successfully", data: complaint });
   } catch (error) {
-    if (error.name === "ValidationError") return res.status(400).json({ success: false, message: error.message });
+    if (error.name === "ValidationError" || error.name === "CastError") {
+      return res.status(400).json({ success: false, message: error.message });
+    }
     next(error);
   }
 };

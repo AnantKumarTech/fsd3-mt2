@@ -1,9 +1,12 @@
-const API = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/$/, "");
-async function request(path, options = {}) {
+const API = (
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "/api" : "http://localhost:5000/api")
+).replace(/\/$/, "");
+
+export async function request(path, options = {}) {
   try {
     const response = await fetch(`${API}${path}`, {
-      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-      ...options
+      ...options,
+      headers: { "Content-Type": "application/json", ...(options.headers || {}) }
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.message || `Request failed (${response.status})`);

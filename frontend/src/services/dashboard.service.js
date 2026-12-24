@@ -1,2 +1,3 @@
-import {request} from './complaint.service';
-export const getDashboard=()=>request('/dashboard');
+import { request } from "./complaint.service";
+
+export const getDashboard = () => request("/dashboard");

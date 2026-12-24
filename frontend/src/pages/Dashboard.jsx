@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getDashboard, getComplaints } from "../services/complaint.service";
+import { getComplaints } from "../services/complaint.service";
+import { getDashboard } from "../services/dashboard.service";
 import StatusBadge from "../components/StatusBadge";
 export default function Dashboard() {
  const [stats,setStats]=useState({total:0,pending:0,inProgress:0,resolved:0}); const [recent,setRecent]=useState([]); const [error,setError]=useState("");
- useEffect(()=>{ Promise.all([getDashboard(),getComplaints()]).then(([s,c])=>{setStats(s.data);setRecent(c.data.slice(0,5));}).catch(e=>setError(e.message)); },[]);
+ useEffect(()=>{ let active=true; Promise.all([getDashboard(),getComplaints()]).then(([s,c])=>{if(!active)return;setStats(s.data);setRecent(c.data.slice(0,5));setError("");}).catch(e=>{if(active)setError(e.message);}); return ()=>{active=false;}; },[]);
  const cards=[ ["Total complaints",stats.total,"All reports received","total"],["Pending",stats.pending,"Awaiting attention","pending"],["In progress",stats.inProgress,"Currently being handled","progress"],["Resolved",stats.resolved,"Successfully closed","resolved"] ];
  return <><section className="hero"><div><p className="eyebrow">CAMPUS FACILITY SUPPORT</p><h1>A better campus<br/><em>starts with listening.</em></h1><p className="hero-copy">Report facility issues, follow their progress, and help make every campus space work better.</p><Link className="button light" to="/submit">Raise a complaint <span>↗</span></Link></div><div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="hero-symbol">✳</div><div className="floating-note">Your voice<br/><b>matters here.</b></div></div></section>
  {error&&<p className="alert error">{error}. Check that the backend and database are running.</p>}

@@ -4,7 +4,11 @@ const categories = ["Classroom", "Laboratory", "Library", "Washroom", "Electrici
 export default function ComplaintForm({ onSubmit, busy = false }) {
   const [form, setForm] = useState(empty);
   const change = e => setForm({ ...form, [e.target.name]: e.target.value });
-  async function submit(e) { e.preventDefault(); await onSubmit(form); setForm(empty); }
+  async function submit(e) {
+    e.preventDefault();
+    const ok = await onSubmit(form);
+    if (ok !== false) setForm(empty);
+  }
   return <form className="panel form-grid" onSubmit={submit}>
     <label>Student name<input name="studentName" value={form.studentName} onChange={change} required minLength="2" placeholder="Enter full name" /></label>
     <label>Roll number<input name="rollNumber" value={form.rollNumber} onChange={change} required placeholder="e.g. 24CSE001" /></label>
