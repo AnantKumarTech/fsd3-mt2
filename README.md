@@ -1,7 +1,10 @@
 # Campus Facility Complaint Management System
 
 Full Stack Development MT2 practical project built with React (Vite), Node.js, Express, MongoDB and Mongoose.
+## Live Deployment (Render)
 
+- **Frontend App:** fsd3-mt2-ggmd.vercel.app
+- **Backend API:** [https://fsd3-mt2-backend-06j7.onrender.com](https://fsd3-mt2-backend-06j7.onrender.com)
 ## Features
 - Submit campus facility complaints; new records default to `Pending`.
 - List, search by roll number, filter by category/status, view details, update status and delete complaints.
