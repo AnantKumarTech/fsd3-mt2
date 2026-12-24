@@ -29,7 +29,7 @@ Start the API:
 ```bash
 npm run dev
 ```
-The API runs at `http://localhost:5000`.
+The API runs at `http://localhost:5000`. You can verify it at `http://localhost:5000/api/health`.
 
 ## 2. Configure the frontend
 Open a second terminal from the project root:
@@ -42,6 +42,8 @@ Copy `frontend/.env.example` to `frontend/.env` (optional for local development;
 npm run dev
 ```
 Open the URL printed by Vite, usually `http://localhost:5173`.
+
+Keep `CLIENT_URL` in `backend/.env` aligned with the frontend origin. For multiple local or deployed origins, use a comma-separated list.
 
 ## API endpoints
 | Method | Endpoint | Purpose |
