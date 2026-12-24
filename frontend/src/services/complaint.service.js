@@ -1,0 +1,16 @@
+const API = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/$/, "");
+async function request(path, options = {}) {
+  const response = await fetch(`${API}${path}`, { headers: { "Content-Type": "application/json", ...(options.headers || {}) }, ...options });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload.message || `Request failed (${response.status})`);
+  return payload;
+}
+export const getComplaints = (filters = {}) => {
+  const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
+  return request(`/complaints${params.toString() ? `?${params}` : ""}`);
+};
+export const getComplaint = id => request(`/complaints/${id}`);
+export const createComplaint = data => request("/complaints", { method: "POST", body: JSON.stringify(data) });
+export const updateComplaint = (id, data) => request(`/complaints/${id}`, { method: "PUT", body: JSON.stringify(data) });
+export const deleteComplaint = id => request(`/complaints/${id}`, { method: "DELETE" });
+export const getDashboard = () => request("/dashboard");
